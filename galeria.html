@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Muro de recuerdos · Ofrenda digital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>
+  .panel{max-width:1200px;margin:16px auto 40px;padding:22px 18px 30px;background:rgba(27,16,48,.92);border-radius:18px;width:calc(100% - 24px)}
+  h1{color:var(--cempasuchil);margin:0 0 4px;font-size:clamp(1.7rem,5vw,2.6rem);font-weight:800;line-height:1.1}
+  .sub{margin:0 0 18px;color:#E6D9F2}
+  .barra{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .barra input{flex:1 1 200px;min-width:0;padding:12px 14px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);color:var(--hueso);font:inherit}
+  .barra button,.btn{padding:11px 16px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);color:var(--hueso);font:600 1rem "Nunito Sans",sans-serif;cursor:pointer;text-decoration:none}
+  .barra button.on{border-color:var(--cempasuchil);color:var(--cempasuchil);background:#3A2410}
+  .btn.p{background:var(--cempasuchil);border-color:var(--cempasuchil);color:#2B1500;font-weight:800;display:inline-block}
+  .cuenta{font-weight:800;color:var(--turquesa)}
+  .grid{columns:3 230px;column-gap:14px}
+  .card{break-inside:avoid;margin:0 0 14px;background:var(--noche2);border:2px solid #4A3576;border-radius:14px;overflow:hidden;cursor:zoom-in;
+        animation:sube .6s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .2s,border-color .2s}
+  .card:hover{transform:translateY(-3px);border-color:var(--cempasuchil)}
+  @keyframes sube{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .card img{width:100%;display:block;background:#0F0820}
+  .info{padding:10px 12px 14px}
+  .tipo{font-size:.78rem;color:var(--turquesa);letter-spacing:.07em;font-weight:800}
+  .info h3{margin:2px 0 0;font-size:1.25rem;color:var(--cempasuchil);line-height:1.15;overflow-wrap:anywhere}
+  .anios{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--hueso)}
+  .ded{font-family:Fraunces,Georgia,serif;font-style:italic;color:#E6D9F2;margin-top:6px;overflow-wrap:anywhere}
+  #vacio{text-align:center;padding:30px 0;color:#E6D9F2}
+  #zoom{position:fixed;inset:0;background:rgba(15,8,32,.95);display:none;z-index:50;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px;cursor:zoom-out;text-align:center}
+  #zoom img{max-width:94vw;max-height:72vh;border:4px solid var(--cempasuchil);border-radius:10px;object-fit:contain}
+  #zoom h2{margin:0;color:var(--cempasuchil);font-size:clamp(1.6rem,5vw,2.4rem)}
+  #zoom p{margin:0;max-width:640px;font-family:Fraunces,Georgia,serif;font-style:italic;color:#E6D9F2}
+</style></head>
+<body>
+<div class="papel" aria-hidden="true"></div>
+<div class="panel">
+  <h1>Muro de recuerdos</h1>
+  <p class="sub">Las personas y mascotas que la comunidad recordó en la ofrenda. <span class="cuenta" id="cuenta"></span></p>
+  <div class="barra">
+    <input type="search" id="q" placeholder="Buscar por nombre…" autocomplete="off">
+    <button data-f="todos" class="on">Todos</button><button data-f="persona">Personas</button><button data-f="mascota">Mascotas 🐾</button>
+    <a class="btn p" href="enviar.html">+ Agregar un recuerdo</a>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p id="vacio"></p>
+</div>
+<div id="zoom"><img alt=""><h2></h2><p></p></div>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id), E = util.esc;
+  util.papel(document.querySelector('.papel'), 30);
+  let datos = [], filtro = 'todos', cargado = false, firmaPrev = '';
+
+  function pintar() {
+    const q = $('q').value.trim().toLowerCase();
+    const items = datos.filter((x) => (filtro === 'todos' || x.tipo === filtro) && (!q || x.nombre.toLowerCase().includes(q)));
+    $('cuenta').textContent = datos.length ? `· ${datos.length} recuerdo${datos.length === 1 ? '' : 's'} 🌼` : '';
+    $('vacio').textContent = items.length ? '' : (cargado ? (datos.length ? 'No encontramos ese nombre.' : 'Aún no hay recuerdos aprobados. ¡Sé el primero!') : 'Cargando recuerdos…');
+    $('grid').innerHTML = items.map((x, i) => `
+      <article class="card" data-id="${E(x.id)}" style="animation-delay:${Math.min(i, 12) * 45}ms">
+        <img src="${E(api.urlFoto(x.archivo))}" alt="Foto de ${E(x.nombre)}" loading="lazy" decoding="async">
+        <div class="info"><div class="tipo">${x.tipo === 'mascota' ? '🐾 MASCOTA' : '🕯 EN MEMORIA DE'}</div>
+          <h3>${E(x.nombre)}</h3>${util.anios(x) ? `<div class="anios">${E(util.anios(x))}</div>` : ''}
+          ${x.dedicatoria ? `<div class="ded">“${E(x.dedicatoria)}”</div>` : ''}</div>
+      </article>`).join('');
+  }
+  async function cargar() {
+    try {
+      const nuevos = (await api.aprobadas()).reverse();          // lo más reciente primero
+      cargado = true;
+      const firma = nuevos.map((x) => x.id).join();
+      if (firma !== firmaPrev) { firmaPrev = firma; datos = nuevos; pintar(); }   // solo repinta si hubo cambios
+    } catch (e) { if (!cargado) $('vacio').textContent = 'No se pudo cargar el muro. Revisa tu internet.'; console.warn(e); }
+  }
+  document.querySelector('.barra').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-f]'); if (!b) return;
+    filtro = b.dataset.f; document.querySelectorAll('.barra button').forEach((x) => x.classList.toggle('on', x === b)); pintar();
+  });
+  $('q').addEventListener('input', pintar);
+  $('grid').addEventListener('click', (e) => {
+    const c = e.target.closest('.card'); if (!c) return; const x = datos.find((d) => d.id === c.dataset.id); if (!x) return;
+    const z = $('zoom'); z.querySelector('img').src = api.urlFoto(x.archivo); z.querySelector('h2').textContent = x.nombre;
+    z.querySelector('p').textContent = [util.anios(x), x.dedicatoria && `“${x.dedicatoria}”`].filter(Boolean).join(' · '); z.style.display = 'flex';
+  });
+  $('zoom').addEventListener('click', () => { $('zoom').style.display = 'none'; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('zoom').style.display = 'none'; });
+  pintar(); cargar(); setInterval(cargar, 15000);
+  if (!api.configurado()) $('vacio').textContent = '⚠ Falta configurar config.js';
+</script>
+</body></html>

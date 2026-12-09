@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cartel QR · Ofrenda digital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@600;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>
+  .hoja{max-width:640px;margin:18px auto;background:#FFF4E0;color:#2B1500;border-radius:18px;text-align:center;padding:0 24px 28px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .hoja .papel{margin:0 -24px 22px}
+  h1{font-weight:800;font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.1;margin:0 0 8px;color:#B8470A}
+  p{margin:6px 0;font-weight:600}
+  #qr svg{width:min(78vw,420px);height:auto;display:block;margin:18px auto;background:#fff;padding:10px;border-radius:14px;border:4px solid #F5A31A}
+  .url{font:800 1.05rem "Nunito Sans",sans-serif;word-break:break-all;color:#4A3576}
+  button{margin:14px auto 0;padding:12px 22px;border:0;border-radius:10px;background:#F5A31A;color:#2B1500;font:800 1rem "Nunito Sans",sans-serif;cursor:pointer}
+  @media print{body{background:#fff}.hoja{box-shadow:none;margin:0 auto}button,.nota{display:none}}
+</style></head><body>
+<div class="hoja"><div class="papel"></div>
+  <h1>Ofrenda digital<br>Día de Muertos</h1>
+  <p>Escanea el código y comparte la foto<br>de quien recuerdas 🌼🐾</p>
+  <div id="qr"></div>
+  <p class="url" id="url"></p>
+  <p style="font-weight:400;font-size:.9rem">Ingeniería en Computación · CU UAEM Zumpango</p>
+  <button onclick="print()">🖨 Imprimir cartel</button>
+</div>
+<p class="nota" style="text-align:center;color:#fff;text-shadow:0 1px 3px #000">Abre esta página desde tu sitio publicado para que el QR lleve a la dirección correcta, luego imprime (o toma captura).</p>
+<script src="config.js"></script><script src="api.js"></script><script src="qrcode.js"></script>
+<script>util.papel(document.querySelector('.papel'),30);
+const u=util.urlInicio();document.getElementById('qr').innerHTML=util.qrSvg(u,10);document.getElementById('url').textContent=u.replace(/^https?:\/\//,'').replace(/\/$/,'');</script>
+</body></html>

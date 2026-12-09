@@ -1,0 +1,28 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico</title>
+<style>body{font:16px/1.5 system-ui;max-width:720px;margin:20px auto;padding:0 14px}li{margin:8px 0}.ok{color:#0a7d2c}.mal{color:#c0182b;font-weight:700}code{background:#eee;padding:1px 5px}</style></head>
+<body><h1>Diagnóstico de la ofrenda</h1><ul id="r"></ul>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+const r=document.getElementById('r');
+const p=(ok,t)=>{const li=document.createElement('li');li.className=ok?'ok':'mal';li.textContent=(ok?'✔ ':'✖ ')+t;r.appendChild(li);};
+(async()=>{
+  const raw=window.OFRENDA||{};
+  p(!/PEGA_/.test(raw.SUPABASE_URL||'PEGA_'),'URL en config.js: '+(raw.SUPABASE_URL||'(vacía)')+' → se usará: '+api.BASE);
+  p(/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(api.BASE),'La URL debe verse como https://xxxxxxxx.supabase.co (sin nada después de .co)');
+  p(!/PEGA_/.test(raw.SUPABASE_KEY||'PEGA_') && api.KEY.length>30,'Key en config.js: '+(api.KEY?api.KEY.slice(0,12)+'…':'(vacía)')+' ('+api.KEY.length+' caracteres)');
+  if(/service_role/.test(atob((api.KEY.split('.')[1]||'').replace(/-/g,'+').replace(/_/g,'/')||'e30=')||'')) p(false,'Esa es la key SECRETA (service_role). Usa la "anon public" o "publishable".');
+  const h={apikey:api.KEY};
+  try{
+    const a=await fetch(api.BASE+'/rest/v1/recuerdos?select=id&limit=1',{headers:h});const t=await a.text();
+    p(a.ok,'Tabla "recuerdos": HTTP '+a.status+(a.ok?' (existe, el SQL sí se ejecutó)':' → '+t.slice(0,160)+' — probablemente falta ejecutar supabase_setup.sql, o la key está mal'));
+  }catch(e){p(false,'No hay conexión con '+api.BASE+' → URL mal escrita o proyecto aún creándose/pausado');}
+  try{
+    const b=await fetch(api.BASE+'/storage/v1/object/public/ofrendas/prueba.jpg');const t=await b.text();
+    p(!/Bucket not found/i.test(t),'Carpeta de fotos "ofrendas": '+(/Bucket not found/i.test(t)?'NO existe → ejecuta supabase_setup.sql completo':'existe'));
+  }catch(e){p(false,'Storage sin conexión');}
+  try{
+    const c=await fetch(api.BASE+'/auth/v1/settings',{headers:h});p(c.ok,'Autenticación: HTTP '+c.status);
+  }catch(e){p(false,'Auth sin conexión');}
+})();
+</script></body></html>

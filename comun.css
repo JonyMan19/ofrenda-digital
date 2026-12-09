@@ -1,0 +1,10 @@
+:root{--noche:#1B1030;--noche2:#2A1848;--cempasuchil:#F5A31A;--magenta:#D63384;--turquesa:#2EC4B6;--hueso:#FFF4E0;--error:#FF8A8A}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#865CAD url("Pantallas/Fondo.jpg") center top/cover no-repeat fixed;color:var(--hueso);
+  font:17px/1.5 "Nunito Sans",system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif}
+.papel{display:flex;overflow:hidden;height:46px}
+.papel span{flex:1 0 34px;height:46px;clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%)}
+.papel span:nth-child(4n+1){background:var(--magenta)}.papel span:nth-child(4n+2){background:var(--cempasuchil)}
+.papel span:nth-child(4n+3){background:var(--turquesa)}.papel span:nth-child(4n){background:var(--hueso)}

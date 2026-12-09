@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantalla · Ofrenda digital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,600&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>
+  html,body{height:100%;overflow:hidden}
+  body{background-attachment:scroll;background-position:center top;cursor:none}
+  body.menu{cursor:auto}
+  @keyframes aparece{from{opacity:0}to{opacity:1}}
+  @keyframes avance{from{width:0}to{width:100%}}
+  .capa{position:fixed;inset:0;display:none;z-index:10;animation:aparece .7s ease}
+  .capa.on{display:flex}
+  #datos{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:9vh 6vw}
+  .tarjeta{background:rgba(27,16,48,.88);border-radius:3vw;padding:5vh 5vw;max-width:92vw;box-shadow:0 1vh 4vh rgba(0,0,0,.4)}
+  .nombre{font-weight:800;font-size:clamp(2.6rem,9vw,9rem);line-height:1.05;color:#F5A31A;overflow-wrap:anywhere;text-wrap:balance}
+  .anios{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(1.6rem,4.6vw,4.6rem);margin-top:2.2vh;color:#FFF4E0;letter-spacing:.04em}
+  .dedic{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(1.3rem,3vw,3rem);line-height:1.35;margin-top:5vh;color:#E6D9F2;max-width:75vw;text-wrap:balance;overflow-wrap:anywhere;margin-left:auto;margin-right:auto}
+  .papel{position:absolute;left:0;right:0;height:5.5vh}
+  .papel span{flex:1 0 3.2vw;height:5.5vh}
+  .papel.arriba{top:0}.papel.abajo{bottom:0;transform:scaleY(-1)}
+  #foto{align-items:center;justify-content:center;overflow:hidden;background:#1B1030}
+  #f-bg{position:absolute;inset:-6%;background-size:cover;background-position:center;filter:blur(38px) brightness(.55) saturate(1.2)}
+  #f-img{position:relative;max-width:94vw;max-height:92vh;width:auto;height:auto;object-fit:contain;border:.7vh solid #F5A31A;border-radius:1.2vh;
+         box-shadow:0 2vh 8vh rgba(0,0,0,.6),0 0 6vh rgba(245,163,26,.35);animation:zoomlento var(--dur,17s) ease-out forwards}
+  @keyframes zoomlento{from{transform:scale(1)}to{transform:scale(1.045)}}
+  .tarjeta{animation:entra .9s cubic-bezier(.2,.8,.2,1)}
+  @keyframes entra{from{opacity:0;transform:translateY(3vh) scale(.96)}to{opacity:1;transform:none}}
+  .homenaje{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(1.1rem,2.2vw,2.2rem);color:#2EC4B6;margin-bottom:1.6vh;letter-spacing:.06em}
+  .petalo{position:fixed;top:-8vh;z-index:5;pointer-events:none;border-radius:60% 40% 60% 40%;opacity:.85;
+          background:radial-gradient(circle at 30% 30%,#FFD36B,#F5A31A 60%,#D9700A);animation:cae linear infinite}
+  @keyframes cae{to{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+  #qr{position:fixed;right:2.2vw;bottom:7vh;z-index:25;display:none;flex-direction:column;align-items:center;gap:.8vh;background:#FFF4E0;color:#2B1500;
+      padding:1.2vh 1.2vh 1vh;border-radius:1.6vh;box-shadow:0 1vh 4vh rgba(0,0,0,.45);font:800 clamp(.7rem,1.3vw,1.3rem)/1.1 "Nunito Sans",sans-serif;text-align:center}
+  #qr svg{width:clamp(90px,15vh,220px);height:auto;display:block}
+  body.ver-qr #qr{display:flex}
+  #contador{position:fixed;left:2.2vw;bottom:7vh;z-index:25;display:none;background:rgba(27,16,48,.88);color:#FFF4E0;padding:1.1vh 2vh;border-radius:999px;
+      font:600 clamp(.8rem,1.5vw,1.5rem) "Nunito Sans",system-ui,sans-serif;box-shadow:0 1vh 3vh rgba(0,0,0,.4)}
+  #contador b{color:#F5A31A;font-size:1.25em}
+  body.ver-qr #contador{display:block}
+  #espera .qrgrande{display:none}
+  #espera{align-items:center;justify-content:center;text-align:center;font-family:Fraunces,Georgia,serif;font-weight:800;font-size:clamp(2rem,6vw,5rem);color:#F5A31A;padding:0 6vw}
+  #barra{position:fixed;left:0;bottom:0;height:.6vh;background:#F5A31A;opacity:.75;z-index:30;width:0}
+  #inicio{position:fixed;inset:0;z-index:100;background:rgba(27,16,48,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+  #inicio h1{color:#F5A31A;margin:0;font-size:2.4rem}
+  #inicio button{font:800 22px sans-serif;padding:18px 34px;border:0;border-radius:14px;background:#F5A31A;color:#2B1500;cursor:pointer}
+  #inicio p{margin:0;color:#E6D9F2}
+</style></head>
+<body>
+<div id="inicio">
+  <h1>Ofrenda digital</h1>
+  <p>Pantalla de proyección · Día de Muertos</p>
+  <button id="go">▶ Iniciar en pantalla completa</button>
+  <p style="font-size:.9rem">(también puedes pulsar F11)</p>
+</div>
+<div class="capa" id="espera">Esperando nuevos recuerdos…</div>
+<div class="capa" id="datos">
+  <div class="papel arriba"></div><div class="papel abajo"></div>
+  <div class="tarjeta"><div class="homenaje" id="d-hom"></div><div class="nombre" id="d-nombre"></div><div class="anios" id="d-anios"></div><div class="dedic" id="d-dedic"></div></div>
+</div>
+<div class="capa" id="foto"><div id="f-bg"></div><img id="f-img" alt=""></div>
+<div id="contador">🌼 <b id="n-rec">0</b> recuerdos en la ofrenda</div>
+<div id="qr"><div id="qr-img"></div><div>Escanea y deja el<br>recuerdo de quien extrañas</div></div>
+<div id="barra"></div>
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script src="api.js"></script>
+<script>
+  const SEG_DATOS = 3, SEG_FOTO = 17;       // ⏱ tiempos (segundos)
+  const $ = (id) => document.getElementById(id);
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  document.querySelectorAll('.papel').forEach((p) => util.papel(p, 34));
+
+  let lista = [];                 // aprobadas (se conserva la última lista buena si falla el internet)
+  const vistas = new Map();       // id -> última vez que se mostró
+  async function refrescar() { try { lista = await api.aprobadas(); $('n-rec').textContent = lista.length; } catch (e) { console.warn(e); } }
+
+  // La que lleva más tiempo sin mostrarse; las recién aprobadas pasan primero.
+  function siguiente() {
+    return lista.slice().sort((a, b) =>
+      (vistas.get(a.id) || 0) - (vistas.get(b.id) || 0) || a.created_at.localeCompare(b.created_at))[0] || null;
+  }
+  function capa(id) {
+    ['espera', 'datos', 'foto'].forEach((c) => $(c).classList.toggle('on', c === id));
+    document.body.classList.toggle('ver-qr', id !== 'foto');      // el QR se ve con los datos y en la espera, no sobre la foto
+  }
+  // pétalos de cempasúchil cayendo
+  for (let i = 0; i < 16; i++) {
+    const s = document.createElement('div'), t = 1.2 + Math.random() * 1.6;
+    s.className = 'petalo';
+    s.style.cssText = `left:${Math.random() * 100}vw;width:${t}vw;height:${t * .75}vw;--dx:${(Math.random() * 16 - 8)}vw;--rot:${Math.random() * 720 - 360}deg;animation-duration:${14 + Math.random() * 14}s;animation-delay:-${Math.random() * 20}s`;
+    document.body.appendChild(s);
+  }
+  try { $('qr-img').innerHTML = util.qrSvg(util.urlInicio(), 6); } catch (e) { $('qr').remove(); }
+  function barra(seg) {
+    const b = $('barra'); b.style.animation = 'none'; void b.offsetWidth;
+    b.style.animation = `avance ${seg}s linear forwards`;
+  }
+  function precargar(url) { return new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = url; }); }
+
+  async function ciclo() {
+    while (true) {
+      try {
+        const x = siguiente();
+        if (!x) { capa('espera'); $('barra').style.animation = 'none'; await refrescar(); await dormir(3000); continue; }
+        vistas.set(x.id, Date.now());
+        const url = api.urlFoto(x.archivo);
+        const listo = precargar(url);                         // se descarga mientras se ven los datos
+        $('d-hom').textContent = x.tipo === 'mascota' ? '🐾 Siempre en nuestro corazón' : '🕯 En memoria de';
+        $('d-nombre').textContent = x.nombre;
+        $('d-anios').textContent = util.anios(x);
+        $('d-dedic').textContent = x.dedicatoria ? `“${x.dedicatoria}”` : '';
+        capa('datos'); barra(SEG_DATOS);
+        await Promise.all([dormir(SEG_DATOS * 1000), listo]);
+        $('f-img').style.setProperty('--dur', SEG_FOTO + 's'); $('f-img').style.animation = 'none'; void $('f-img').offsetWidth; $('f-img').style.animation = '';
+        $('f-img').src = url; $('f-bg').style.backgroundImage = `url("${url}")`;
+        capa('foto'); barra(SEG_FOTO);
+        await dormir(SEG_FOTO * 1000);
+      } catch (e) { console.error(e); await dormir(2000); }
+    }
+  }
+
+  async function iniciar() {
+    $('inicio').remove();
+    try { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); } catch (e) {}
+    try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}   // que no se apague la pantalla
+    await refrescar();
+    setInterval(refrescar, 5000);          // trae fotos nuevas aprobadas cada 5 s
+    ciclo();
+  }
+  $('go').addEventListener('click', iniciar);
+  document.addEventListener('visibilitychange', async () => {   // el wake lock se pierde al cambiar de pestaña
+    if (document.visibilityState === 'visible' && navigator.wakeLock && !$('inicio')) { try { await navigator.wakeLock.request('screen'); } catch (e) {} }
+  });
+  if (!api.configurado()) { $('inicio').querySelector('p').textContent = '⚠ Falta configurar config.js (ver LEEME.md)'; }
+</script>
+</body></html>

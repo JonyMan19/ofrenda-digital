@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administrador · Ofrenda digital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>
+  .panel{max-width:1200px;margin:16px auto 40px;padding:20px;background:rgba(27,16,48,.92);border-radius:16px;width:calc(100% - 24px)}
+  h1{color:var(--cempasuchil);margin:0;font-size:1.8rem}
+  .top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+  .btn{display:inline-block;padding:12px 18px;border:0;border-radius:10px;background:var(--cempasuchil);color:#2B1500;font:800 1rem "Nunito Sans",sans-serif;cursor:pointer;text-decoration:none}
+  .btn.sec{background:none;border:2px solid var(--turquesa);color:var(--turquesa)}
+  .btn.mal{background:none;border:2px solid var(--error);color:var(--error)}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tabs button{padding:10px 16px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);color:var(--hueso);font:600 1rem "Nunito Sans",sans-serif;cursor:pointer}
+  .tabs button.on{border-color:var(--cempasuchil);color:var(--cempasuchil);background:#3A2410}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{background:var(--noche2);border:2px solid #4A3576;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .card img{width:100%;height:240px;object-fit:contain;background:#0F0820;border-radius:8px;cursor:zoom-in}
+  .card h3{margin:0;font-size:1.3rem}.tipo{font-size:.8rem;color:#B9A8CF;letter-spacing:.08em}
+  .anios{color:var(--cempasuchil);font-weight:800}.ded{font-style:italic;color:#E6D9F2}.fecha{font-size:.8rem;color:#B9A8CF}
+  .acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+  .acc .btn{padding:10px;text-align:center}.borrar{grid-column:1/-1;background:none;border:0;color:#B9A8CF;text-decoration:underline;font:inherit;cursor:pointer;padding:6px}
+  form.login{max-width:360px;margin:30px auto;display:grid;gap:12px}
+  form.login input{padding:12px 14px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);color:var(--hueso);font:inherit}
+  #msg{color:var(--error);min-height:1.4em;text-align:center}
+  #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;align-items:center;justify-content:center;cursor:zoom-out}
+  #zoom img{max-width:96vw;max-height:96vh}
+</style></head>
+<body>
+<div class="papel" aria-hidden="true"></div>
+<div class="panel">
+  <section id="login" hidden>
+    <h1 style="text-align:center">Administrador de la ofrenda</h1>
+    <form class="login" id="fl">
+      <input type="email" id="email" placeholder="Correo" autocomplete="username" required>
+      <input type="password" id="pass" placeholder="Contraseña" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+      <div id="msg"></div>
+    </form>
+  </section>
+  <section id="app" hidden>
+    <div class="top">
+      <h1>Administrador de la ofrenda</h1>
+      <div><a class="btn sec" href="pantalla.html" target="_blank">▶ Abrir pantalla</a>
+           <a class="btn sec" href="galeria.html" target="_blank">🌼 Muro</a>
+           <button class="btn sec" id="csv">⬇ Exportar CSV</button>
+           <button class="btn sec" id="salir">Salir</button></div>
+    </div>
+    <div class="tabs" id="tabs"></div>
+    <div id="masivo" style="margin-bottom:14px" hidden><button class="btn" id="todas">✔ Aprobar todas las pendientes</button></div>
+    <div class="grid" id="lista"></div>
+    <p id="vacio" style="text-align:center"></p>
+  </section>
+</div>
+<div id="zoom"><img alt=""></div>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  util.papel(document.querySelector('.papel'), 30);
+  const ETIQ = { pendiente: 'Pendientes', aprobada: 'Aprobadas', rechazada: 'Rechazadas' };
+  let datos = [], estado = 'pendiente', confirmar = null, timer = null;
+
+  function mostrarLogin(m) { $('app').hidden = true; $('login').hidden = false; $('msg').textContent = m || ''; clearInterval(timer); }
+  function mostrarApp() { $('login').hidden = true; $('app').hidden = false; cargar(); timer = setInterval(cargar, 8000); }
+
+  async function cargar() {
+    try { datos = await api.todas(); pintar(); }
+    catch (e) { if (e.status === 401 || /sesi/.test(e.message)) { api.sesion.borrar(); mostrarLogin('Tu sesión venció. Entra de nuevo.'); } else console.warn(e); }
+  }
+  function pintar() {
+    const cnt = (e) => datos.filter((x) => x.estado === e).length;
+    $('tabs').innerHTML = Object.keys(ETIQ).map((e) =>
+      `<button data-e="${e}" class="${e === estado ? 'on' : ''}">${ETIQ[e]} (${cnt(e)})</button>`).join('');
+    const items = datos.filter((x) => x.estado === estado);
+    document.title = (cnt('pendiente') ? `(${cnt('pendiente')}) ` : '') + 'Administrador · Ofrenda digital';
+    $('masivo').hidden = !(estado === 'pendiente' && items.length > 1);
+    $('vacio').textContent = items.length ? '' : (estado === 'pendiente' ? 'No hay fotos esperando revisión 🌼' : 'Aquí no hay nada todavía.');
+    const E = util.esc;
+    $('lista').innerHTML = items.map((x) => `
+      <div class="card" data-id="${E(x.id)}">
+        <img src="${E(api.urlFoto(x.archivo))}" alt="" loading="lazy">
+        <div class="tipo">${x.tipo === 'mascota' ? '🐾 MASCOTA' : 'PERSONA'}</div>
+        <h3>${E(x.nombre)}</h3>
+        ${util.anios(x) ? `<div class="anios">${E(util.anios(x))}</div>` : ''}
+        ${x.dedicatoria ? `<div class="ded">“${E(x.dedicatoria)}”</div>` : ''}
+        <div class="fecha">Enviada: ${E(new Date(x.created_at).toLocaleString('es-MX'))}</div>
+        <div class="acc">
+          ${x.estado !== 'aprobada' ? `<button class="btn" data-a="aprobada">✔ Aprobar</button>` : ''}
+          ${x.estado !== 'rechazada' ? `<button class="btn mal" data-a="rechazada">✖ Rechazar</button>` : ''}
+          ${confirmar === x.id
+            ? `<button class="btn mal" data-a="borrar-si">Sí, borrar</button><button class="btn sec" data-a="borrar-no">Cancelar</button>`
+            : `<button class="borrar" data-a="borrar">Borrar definitivamente</button>`}
+        </div>
+      </div>`).join('');
+  }
+
+  $('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { estado = b.dataset.e; pintar(); } });
+  $('lista').addEventListener('click', async (e) => {
+    const img = e.target.closest('img');
+    if (img) { $('zoom').querySelector('img').src = img.src; $('zoom').style.display = 'flex'; return; }
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    const id = b.closest('.card').dataset.id, a = b.dataset.a, x = datos.find((d) => d.id === id);
+    try {
+      if (a === 'aprobada' || a === 'rechazada') { b.disabled = true; await api.cambiarEstado(id, a); }
+      else if (a === 'borrar') { confirmar = id; return pintar(); }
+      else if (a === 'borrar-no') { confirmar = null; return pintar(); }
+      else if (a === 'borrar-si') { await api.borrar(x); confirmar = null; }
+      await cargar();
+    } catch (err) { alert('No se pudo completar la acción. Revisa tu internet e intenta de nuevo.'); console.error(err); b.disabled = false; }
+  });
+  $('todas').addEventListener('click', async () => {
+    const p = datos.filter((x) => x.estado === 'pendiente');
+    if (!confirm(`¿Aprobar las ${p.length} fotos pendientes sin revisarlas una por una?`)) return;
+    try { for (const x of p) await api.cambiarEstado(x.id, 'aprobada'); await cargar(); } catch (e) { alert('Falló a la mitad; revisa tu internet.'); cargar(); }
+  });
+  $('zoom').addEventListener('click', () => { $('zoom').style.display = 'none'; });
+  $('csv').addEventListener('click', () => {
+    const c = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const filas = [['fecha_envio', 'estado', 'tipo', 'nombre', 'nacimiento', 'fallecimiento', 'dedicatoria', 'archivo']
+      .map(c).join(',')].concat(datos.map((x) => [x.created_at, x.estado, x.tipo, x.nombre, x.nacimiento, x.fallecimiento, x.dedicatoria, api.urlFoto(x.archivo)].map(c).join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'recuerdos_ofrenda.csv'; a.click();
+  });
+  $('salir').addEventListener('click', () => { api.sesion.borrar(); mostrarLogin(); });
+  $('fl').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('msg').textContent = 'Entrando…';
+    try { await api.login($('email').value.trim(), $('pass').value); mostrarApp(); }
+    catch (err) { $('msg').textContent = err.status === 400 ? 'Correo o contraseña incorrectos.' : 'No se pudo entrar: ' + err.message; }
+  });
+  if (!api.configurado()) mostrarLogin('⚠ Falta configurar config.js (ver LEEME.md)');
+  else if (api.sesion.leer()) mostrarApp(); else mostrarLogin();
+</script>
+</body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enviar recuerdo · Ofrenda digital</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="comun.css">
+<style>
+  main{width:calc(100% - 24px);max-width:520px;margin:20px auto 40px;padding:28px 20px 40px;background:rgba(27,16,48,.92);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  h1{font-weight:800;font-size:2rem;line-height:1.15;margin:0 0 10px;color:var(--cempasuchil)}
+  .intro{margin:0 0 26px;color:#E6D9F2}
+  fieldset{border:0;padding:0;margin:0 0 20px}
+  legend,label{display:block;font-weight:600;margin-bottom:6px}
+  .opcional{font-weight:400;color:#B9A8CF}
+  input[type=text],input[type=date],textarea{width:100%;padding:12px 14px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);color:var(--hueso);font:inherit}
+  input:focus,textarea:focus,button:focus-visible,.foto-btn:focus-within{outline:3px solid var(--turquesa);outline-offset:2px}
+  textarea{resize:vertical;min-height:90px}
+  .fechas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fechas>div,input[type=date]{min-width:0}
+  .tipos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .tipos input{position:absolute;opacity:0}
+  .tipos label{margin:0;text-align:center;padding:12px;border-radius:10px;border:2px solid #4A3576;background:var(--noche2);cursor:pointer}
+  .tipos input:checked+label{border-color:var(--cempasuchil);background:#3A2410;color:var(--cempasuchil)}
+  .tipos input:focus-visible+label{outline:3px solid var(--turquesa);outline-offset:2px}
+  .foto-btn{display:block;text-align:center;padding:26px 14px;border:2px dashed var(--cempasuchil);border-radius:14px;cursor:pointer;color:var(--cempasuchil);font-weight:600}
+  .foto-btn input{position:absolute;opacity:0;width:1px;height:1px}
+  #vista{display:none;width:100%;max-height:320px;object-fit:contain;border-radius:12px;margin-top:12px;border:3px solid var(--cempasuchil)}
+  .contador{text-align:right;font-size:.85rem;color:#B9A8CF}
+  button.enviar{width:100%;padding:16px;border:0;border-radius:12px;background:var(--cempasuchil);color:#2B1500;font:800 1.1rem "Nunito Sans",sans-serif;cursor:pointer}
+  button.enviar:disabled{opacity:.6;cursor:wait}
+  #error{color:var(--error);margin:0 0 14px;min-height:1.4em}
+  .gracias{display:none;text-align:center;padding:30px 0}
+  .gracias h2{font-size:1.7rem;color:var(--cempasuchil);margin:0 0 10px}
+  .gracias button{margin-top:18px;background:none;border:2px solid var(--turquesa);color:var(--turquesa);padding:12px 20px;border-radius:12px;font:600 1rem "Nunito Sans",sans-serif;cursor:pointer}
+  .aviso{margin-top:22px;font-size:.85rem;color:#B9A8CF}
+  /* entrada-suave: continúa el zoom de la portada */
+  main{animation:entra .9s cubic-bezier(.2,.8,.2,1)}
+  @keyframes entra{from{opacity:0;transform:scale(.94) translateY(16px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){main{animation:none}}
+</style></head>
+<body>
+<div class="papel" aria-hidden="true"></div>
+<main>
+  <section id="formulario">
+    <h1>Un lugar en la ofrenda para quien recuerdas</h1>
+    <p class="intro">Sube una foto de una persona o mascota que ya no está. Después de una revisión rápida aparecerá en la pantalla de la ofrenda.</p>
+    <form id="f" novalidate>
+      <fieldset>
+        <legend>¿A quién recuerdas?</legend>
+        <div class="tipos">
+          <div><input type="radio" name="tipo" id="t1" value="persona" checked><label for="t1">Una persona</label></div>
+          <div><input type="radio" name="tipo" id="t2" value="mascota"><label for="t2">Una mascota</label></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <label class="foto-btn"><span id="foto-txt">Elegir o tomar una foto</span>
+          <input type="file" id="foto" accept="image/*"></label>
+        <img id="vista" alt="Vista previa de la foto elegida">
+      </fieldset>
+      <fieldset>
+        <label for="nombre">Nombre</label>
+        <input type="text" id="nombre" maxlength="60" autocomplete="off" required>
+      </fieldset>
+      <fieldset class="fechas">
+        <div><label for="nac">Nació <span class="opcional">(opcional)</span></label><input type="date" id="nac"></div>
+        <div><label for="fal">Falleció <span class="opcional">(opcional)</span></label><input type="date" id="fal"></div>
+      </fieldset>
+      <fieldset>
+        <label for="dedicatoria">Dedicatoria <span class="opcional">(opcional)</span></label>
+        <textarea id="dedicatoria" maxlength="200"></textarea>
+        <div class="contador"><span id="cuenta">0</span>/200</div>
+      </fieldset>
+      <p id="error" role="alert"></p>
+      <button class="enviar" id="btn" type="submit">Enviar a la ofrenda</button>
+      <p class="aviso">Tu foto y tus datos solo se usan para esta ofrenda y se borrarán al terminar el evento.</p>
+    </form>
+  </section>
+  <section class="gracias" id="gracias" aria-live="polite">
+    <h2>Gracias por compartir tu recuerdo</h2>
+    <p>Tu foto está en revisión. En unos momentos podrás verla en la pantalla de la ofrenda.</p>
+    <button type="button" id="otra">Enviar otro recuerdo</button>
+    <p style="margin-top:18px"><a href="galeria.html" style="color:#F5A31A;font-weight:800">🌼 Ver el muro de recuerdos</a></p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id);
+  util.papel(document.querySelector('.papel'), 30);
+  let fotoFinal = null;
+
+  // Reduce la foto a máx. 1600 px (ahorra datos móviles) y corrige la orientación
+  async function reducir(file) {
+    try {
+      const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const escala = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * escala); c.height = Math.round(img.height * escala);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.85));
+    } catch (e) { return null; }
+  }
+  // Antispam sencillo: máx. LIMITE envíos EXITOSOS por hora desde este dispositivo
+  const LIMITE = 10, VENTANA_MIN = 60;
+  function envios() {
+    try { const ahora = Date.now();
+      return JSON.parse(localStorage.getItem('ofrenda_envios') || '[]').filter(t => ahora - t < VENTANA_MIN * 60e3);
+    } catch (e) { return []; }
+  }
+  const puedeEnviar = () => envios().length < LIMITE;
+  function registrarEnvio() { try { const l = envios(); l.push(Date.now()); localStorage.setItem('ofrenda_envios', JSON.stringify(l)); } catch (e) {} }
+  function botonListo() { $('btn').disabled = false; $('btn').textContent = 'Enviar a la ofrenda'; }
+
+  $('foto').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; if (!file) return;
+    $('error').textContent = '';
+    const b = await reducir(file);
+    if (!b) { fotoFinal = null; return ($('error').textContent = 'No se pudo leer la foto. Usa un JPG, PNG o WebP.'); }
+    fotoFinal = b;
+    $('vista').src = URL.createObjectURL(b); $('vista').style.display = 'block';
+    $('foto-txt').textContent = 'Cambiar foto';
+  });
+  $('dedicatoria').addEventListener('input', (e) => { $('cuenta').textContent = e.target.value.length; });
+
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if ($('btn').disabled) return;
+    $('error').textContent = '';
+    if (!fotoFinal) return ($('error').textContent = 'Elige una foto.');
+    const nombre = $('nombre').value.replace(/[<>]/g, '').trim();
+    if (!nombre) return ($('error').textContent = 'Escribe el nombre de quien recuerdas.');
+    if (!puedeEnviar()) return ($('error').textContent = 'Ya enviaste varios recuerdos seguidos. Intenta de nuevo en un rato.');
+    $('btn').disabled = true; $('btn').textContent = 'Enviando…';
+    try {
+      await api.enviar({
+        foto: fotoFinal, nombre: nombre.slice(0, 60),
+        tipo: document.querySelector('input[name=tipo]:checked').value,
+        nacimiento: $('nac').value, fallecimiento: $('fal').value,
+        dedicatoria: $('dedicatoria').value.replace(/[<>]/g, '').trim().slice(0, 200),
+      });
+      registrarEnvio();
+      $('formulario').style.display = 'none'; $('gracias').style.display = 'block';
+      window.scrollTo(0, 0);
+    } catch (err) {
+      console.error(err);
+      $('error').textContent = (navigator.onLine ? 'No se pudo enviar. Intenta de nuevo en unos segundos.' : 'Sin conexión. Revisa tu internet e intenta de nuevo.') + ' [' + err.message + ']';
+    }
+    botonListo();
+  });
+  $('otra').addEventListener('click', () => {
+    $('f').reset(); fotoFinal = null; $('vista').style.display = 'none';
+    $('foto-txt').textContent = 'Elegir o tomar una foto'; $('cuenta').textContent = '0'; $('error').textContent = '';
+    $('gracias').style.display = 'none'; $('formulario').style.display = 'block';
+  });
+</script>
+</body></html>
